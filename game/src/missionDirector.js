@@ -5,10 +5,11 @@ import {clamp, hurt} from './damageModel.js';
 import {grade, touchdown} from './landingGrader.js';
 import {createRecorder, event, record} from './telemetryRecorder.js';
 import {sectors} from './sectorsData.js';
+import {isTwin} from './aircraftData.js';
 
 export function dispatch(sortie, airframe, loadout) {
   const refit = loadout.refit;
-  const plane = createPlane(airframe, loadout.fuel, loadout.damage, refit, airframe.mass+(refit?.kg ?? 0));
+  const plane = createPlane(airframe, loadout.fuel, loadout.damage, refit, airframe.mass+(refit?.kg??0));
   const winch = createWinch(sortie.mass, sortie.kind !== 'snatch');
   const flight = {
     sortie, plane, winch, weather:createWeather(sortie), stage:0, gate:null,
@@ -101,7 +102,7 @@ function finish(f, crashed, reason) {
     hurt(f.plane.damage,4,0.48);
     hurt(f.plane.damage,3,0.25);
     hurt(f.plane.damage,0,0.13);
-    if (f.plane.airframe.name === 'Skua') hurt(f.plane.damage,1,0.12);
+    if (isTwin(f.plane.airframe)) hurt(f.plane.damage,1,0.12);
   }
   const rollout = {distance:f.contact ? Math.abs(f.plane.x-f.runway.x-f.contact.along) : 0,braked:!!f.braked};
   f.result = {...grade(f.contact,rollout,crashed), crashed,reason};

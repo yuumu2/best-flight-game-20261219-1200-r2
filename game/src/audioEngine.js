@@ -1,3 +1,5 @@
+import {isTwin} from './aircraftData.js';
+
 export function audioEngine() {
   let context;
   let master;
@@ -88,7 +90,7 @@ export function audioEngine() {
     const w=f.winch;
     const rpm=30+72*p.throttle;
     motor.frequency.setTargetAtTime(rpm,now,.08);
-    motorTwo.frequency.setTargetAtTime(rpm*(p.airframe.name==='Skua'?2.06:2.01),now,.11);
+    motorTwo.frequency.setTargetAtTime(rpm*(isTwin(p.airframe)?2.06:2.01),now,.11);
     filter.frequency.setTargetAtTime(380+f.weather.crest*1200,now,.15);
     const pulse=Math.floor(f.time*(p.stall?4:12));
     if(pulse!==lastPulse){

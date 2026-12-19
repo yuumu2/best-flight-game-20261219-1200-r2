@@ -26,8 +26,8 @@ const hits=[];
 const storageKey='slingline-r1';
 const options={mouse:false,invert:false};
 const campaign={
-  aircraft:0,sortie:0,credits:1450,refit:null,fuel:54,reserves:[54,72],
-  fleet:[freshDamage(),freshDamage()],owned:[],completed:[],feats:[],patch:false,notice:'',
+  aircraft:0,sortie:0,credits:1450,refit:null,fuel:54,reserves:aircraft.map((a,i)=>i===1?72:Math.round(a.tank*.75)),
+  fleet:aircraft.map(()=>freshDamage()),owned:[],completed:[],feats:[],patch:false,notice:'',
 };
 let state='TITLE';
 let flight=null;
@@ -45,6 +45,8 @@ function load() {
     const saved=JSON.parse(localStorage.getItem(storageKey));
     if(saved?.version!==1) return;
     Object.assign(campaign,saved.campaign,{notice:''});
+    campaign.reserves=aircraft.map((a,i)=>campaign.reserves?.[i]??(i===1?72:Math.round(a.tank*.75)));
+    campaign.fleet=aircraft.map((a,i)=>campaign.fleet?.[i]??freshDamage());
     Object.assign(options,saved.options);
   } catch {
     // Local storage can be disabled when the game is embedded.
@@ -103,7 +105,7 @@ function activate(id) {
     case 'dispatch':startFlight();break;
     case 'aircraft':
       campaign.reserves[campaign.aircraft]=campaign.fuel;
-      campaign.aircraft=1-campaign.aircraft;
+      campaign.aircraft=(campaign.aircraft+1)%aircraft.length;
       campaign.fuel=Math.min(tank(),campaign.reserves[campaign.aircraft]);
       break;
     case 'prev':campaign.sortie=(campaign.sortie+sorties.length-1)%sorties.length;break;
@@ -219,7 +221,7 @@ function drawFlight(f,scene,hideHud=false) {
   const lamps=drawRunway(ctx,f,c,scene.approach);
   if(view) cockpitGlass(ctx);
   const ready=capture(f).ok;
-  let hero={...c.hero,width:c.hero.width*(p.airframe.name==='Skua'?1.16:1)};
+  let hero={...c.hero,width:c.hero.width*(isTwin(p.airframe)?1.16:1)};
   let hook=c.payload;
   let ring=null;
   if(cover){

@@ -1,13 +1,13 @@
 import {drawAircraft} from './aircraftRenderer.js';
 import {hash,line,oval,poly} from './worldRenderer.js';
 import {words,amber,muted,ivory,crimson} from './hud.js';
-import {aircraft} from './aircraftData.js';
+import {aircraft,isTwin} from './aircraftData.js';
 import {barometers,sectors} from './sectorsData.js';
 import {operationNames,sorties} from './sortiesData.js';
 import {refits,radioCards} from './campaignData.js';
 import {parts,repairPrice} from './damageModel.js';
 
-const manifest='6 SORTIES  /  18 STAGES  /  2 AIRCRAFT  /  5 FRONTS  /  12 REFITS  /  12 FEATS';
+const manifest='12 SORTIES  /  36 STAGES  /  4 AIRCRAFT  /  5 FRONTS  /  24 REFITS  /  24 FEATS';
 const mono={mono:true};
 const green='#9dcbab';
 const ink='#121a22';
@@ -88,20 +88,21 @@ export function hangar(ctx,hits,c,options) {
   const tank=a.tank+(kit?.litres??0);
   field(ctx,107,219,140,5,'#111b24');
   field(ctx,107,219,140*c.fuel/tank,5,'#b9d0ca');
-  drawAircraft(ctx,{x:684,y:245,width:546,tilt:-.095,technical:true,twin:c.aircraft===1,time:1.85});
+  drawAircraft(ctx,{x:684,y:245,width:546,tilt:-.095,technical:true,twin:isTwin(a),time:1.85});
   const faults=damage.map((v,i)=>({v,i})).filter(({v})=>v<.95).sort((x,y)=>x.v-y.v).slice(0,2);
   faults.forEach(({v,i},n)=>{
     const x=994;
     const y=144+n*76;
-    const joints=[[492,235],[608,216],[685,267],[860,270],[654,359]];
+    const joints=[[515,257],[608,216],[685,267],[860,270],[654,359]];
     line(ctx,[joints[i],[x-37,y-5],[x-8,y-5]],crimson,1.25);
     oval(ctx,...joints[i],4,4,crimson);
-    words(ctx,`${parts[i][0]}  ${Math.round(v*100)}%`,x,y,16,crimson,mono);
+    const name=i===0&&!isTwin(a)?'ENGINE':parts[i][0];
+    words(ctx,`${name}  ${Math.round(v*100)}%`,x,y,16,crimson,mono);
     words(ctx,parts[i][1],x,y+20,12,ivory);
   });
   button(ctx,hits,'prev','‹',48,378,38,37);
   button(ctx,hits,'next','›',384,378,37,37);
-  words(ctx,`0${c.sortie+1}  ${sortie.name.toUpperCase()}`,97,394,17,ivory,{weight:800});
+  words(ctx,`${String(c.sortie+1).padStart(2,'0')}  ${sortie.name.toUpperCase()}`,97,394,17,ivory,{weight:800});
   words(ctx,`${operationNames[sortie.kind]} / ${sortie.site}`,98,412,12,muted);
   words(ctx,s.name.toUpperCase(),106,246,12,muted,mono);
   const refitRailY=429;
@@ -113,7 +114,7 @@ export function hangar(ctx,hits,c,options) {
 
 function refitCards(ctx,hits,c,signed) {
   for(let j=0;j<3;j++){
-    const i=(c.sortie%4)*3+j;
+    const i=(c.sortie%8)*3+j;
     const r=refits[i];
     const x=55+j*395;
     const y=436;
@@ -141,7 +142,7 @@ function serviceRail(ctx,hits,c,options,damage) {
   button(ctx,hits,'invert',options.invert?'PITCH INVERTED':'INVERT PITCH',765,609,139,42);
   button(ctx,hits,'dispatch','DISPATCH  ↗',1010,603,221,49,true);
   words(ctx,c.notice||manifest,49,681,12,c.notice?amber:muted,mono);
-  words(ctx,`${c.feats.length}/12 FEATS`,1231,681,12,muted,{align:'right',mono:true});
+  words(ctx,`${c.feats.length}/24 FEATS`,1231,681,12,muted,{align:'right',mono:true});
 }
 
 export function radio(ctx,hits,f,credits) {

@@ -11,6 +11,18 @@ export const refits = [
   {name:'Reef Hook', icon:'drum', kg:14, litres:-2, price:290, effect:'capture', gain:5},
   {name:'Lean Jets', icon:'tank', kg:-7, litres:-5, price:300, effect:'range', gain:0.16},
   {name:'Ice Boots', icon:'wing', kg:20, litres:-4, price:350, effect:'trim', gain:0.30},
+  {name:'Steel Drum', icon:'drum', kg:24, litres:-4, price:360, effect:'drum', gain:0.27},
+  {name:'Long Range Cell', icon:'tank', kg:30, litres:22, price:390, effect:'range', gain:0.08},
+  {name:'Fowler Flaps', icon:'wing', kg:23, litres:-5, price:350, effect:'stall', gain:4},
+  {name:'Cold Air Intake', icon:'drum', kg:11, litres:-3, price:310, effect:'cool', gain:13},
+  {name:'Canvas Interior', icon:'tank', kg:-25, litres:-4, price:270, effect:'range', gain:0.06},
+  {name:'Balance Tabs', icon:'wing', kg:8, litres:-2, price:300, effect:'trim', gain:0.25},
+  {name:'Reinforced Cable', icon:'drum', kg:20, litres:-3, price:410, effect:'drum', gain:0.25},
+  {name:'Tip Tanks', icon:'tank', kg:26, litres:18, price:380, effect:'range', gain:0.10},
+  {name:'Tundra Gear', icon:'wing', kg:25, litres:-5, price:330, effect:'gear', gain:0.30},
+  {name:'Guided Hook', icon:'drum', kg:16, litres:-3, price:370, effect:'capture', gain:8},
+  {name:'Economy Carburettor', icon:'tank', kg:-4, litres:-3, price:340, effect:'range', gain:0.13},
+  {name:'Balanced Ailerons', icon:'wing', kg:14, litres:-3, price:360, effect:'trim', gain:0.28},
 ];
 
 export const feats = [
@@ -25,7 +37,19 @@ export const feats = [
   ['Reserve Tank', f=>f.plane.fuel>24 && f.success && !f.result.crashed],
   ['No Scars', f=>f.plane.damage.every(v=>v>.95) && f.success && !f.result.crashed],
   ['Heavy Lift', f=>f.winch.mass>=420 && f.success],
-  ['The Basalt Reach', (f,completed)=>completed.length===6 && !f.result.crashed],
+  ['The Basalt Reach', (f,completed)=>completed.length===12 && !f.result.crashed],
+  ['Steady Drum', f=>f.success && f.winch.peak<.7],
+  ['Soft Wheels', f=>f.result.contact?.sink<1.5 && !f.result.crashed],
+  ['Centreline', f=>f.result.contact?.offset<3 && !f.result.crashed],
+  ['Straight In', f=>f.result.contact?.crab<5 && !f.result.crashed],
+  ['Full Delivery', f=>f.stats.drop && !f.result.crashed],
+  ['Home with Cargo', f=>f.stats.snatch && !f.result.crashed],
+  ['Water Carrier', f=>f.stats.water && f.success && !f.result.crashed],
+  ['Cool Running', f=>f.plane.cht<190 && f.success],
+  ['Fuel to Spare', f=>f.plane.fuel>35 && f.success],
+  ['Drum Keeper', f=>f.plane.damage[2]>.9 && f.success],
+  ['Clean Surfaces', f=>f.plane.damage[3]>.95 && f.success],
+  ['Heavy Homecoming', f=>f.winch.mass>=450 && f.success && !f.result.crashed],
 ];
 
 export const radioCards = {

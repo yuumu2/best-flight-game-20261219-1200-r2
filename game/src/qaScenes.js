@@ -1,6 +1,7 @@
 import {aircraft} from './aircraftData.js';
 import {sorties} from './sortiesData.js';
 import {dispatch} from './missionDirector.js';
+import {freshDamage} from './damageModel.js';
 
 function shot(index,vehicle=0) {
   return dispatch(sorties[index],aircraft[vehicle],{fuel:48,damage:[1,1,1,1,1],refit:null,patch:false});
@@ -30,7 +31,7 @@ function cockpitShot() {
 
 function hangarShot() {
   return {state:'HANGAR',campaign:{aircraft:0,sortie:0,credits:1840,fuel:49,
-    fleet:[[.57,1,.76,.97,.94],[1,1,1,1,1]],refit:null,owned:[],feats:[],notice:''}};
+    fleet:aircraft.map((a,i)=>i===0?[.57,1,.76,.97,.94]:freshDamage()),refit:null,owned:[],feats:[],notice:''}};
 }
 
 function debriefShot() {

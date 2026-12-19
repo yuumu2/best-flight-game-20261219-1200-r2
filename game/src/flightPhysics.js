@@ -1,4 +1,5 @@
 import {clamp, hurt} from './damageModel.js';
+import {isTwin} from './aircraftData.js';
 
 export const step = 1 / 60;
 export function createPlane(airframe, fuel, damage, refit, mass) {
@@ -10,7 +11,7 @@ export function createPlane(airframe, fuel, damage, refit, mass) {
 }
 
 export function fly(p, input, weather, winch, dt) {
-  const powerHealth = p.airframe.name === 'Skua' ? (p.damage[0]+p.damage[1])/2 : p.damage[0];
+  const powerHealth = isTwin(p.airframe) ? (p.damage[0]+p.damage[1])/2 : p.damage[0];
   const effect = (name) => p.refit?.effect === name ? p.refit.gain : 0;
   const gross = p.mass + p.fuel * 0.73 + (winch.attached ? winch.mass : 0);
   const drag = (winch.length / 100) * (winch.mass / 350) * (winch.attached ? 0.45 : 0.04);
@@ -37,7 +38,7 @@ export function fly(p, input, weather, winch, dt) {
     + 26 * (1 - powerHealth) - effect('cool') - p.cht) * dt * 0.12;
   if (p.cht > 226) {
     hurt(p.damage, 0, dt * (p.cht - 226) / 1150);
-    if (p.airframe.name === 'Skua') hurt(p.damage, 1, dt * (p.cht - 226) / 1500);
+    if (isTwin(p.airframe)) hurt(p.damage, 1, dt * (p.cht - 226) / 1500);
   }
   if (p.grounded) {
     p.brake = input.brake;

@@ -34,7 +34,7 @@ export function drawHud(ctx,f,options={}) {
   const value=(s,x,y,c=ivory)=>words(ctx,s,x,y,21,c,{mono:true});
   ctx.fillStyle='#101c26df';
   ctx.fillRect(30,28,235,68);
-  label(`SORTIE 0${options.index+1} / STAGE 0${f.stage+1}`,45,49);
+  label(`SORTIE ${String(options.index+1).padStart(2,'0')} / STAGE ${String(f.stage+1).padStart(2,'0')}`,45,49);
   value(stageNames[f.stage].toUpperCase(),45,77);
   const heading=(270+p.heading*180/Math.PI+360)%360;
   ctx.fillStyle='#101c26d9';

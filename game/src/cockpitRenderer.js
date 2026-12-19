@@ -30,15 +30,15 @@ function dial(ctx,x,y,r,name,value,readout,warning=false) {
 
 export function cockpitGlass(ctx) {
   ctx.save();
-  ctx.fillStyle='#14253366';
+  ctx.fillStyle='#14253350';
   ctx.beginPath();
   ctx.rect(0,0,1280,720);
   ctx.ellipse(629,374,478,285,0,0,Math.PI*2);
   ctx.fill('evenodd');
   ctx.beginPath();
   ctx.ellipse(629,374,478,285,0,Math.PI*1.06,Math.PI*1.94);
-  ctx.strokeStyle='#c5d5d94b';
-  ctx.lineWidth=2;
+  ctx.strokeStyle='#c5d5d91e';
+  ctx.lineWidth=1;
   ctx.stroke();
   ctx.restore();
 }
