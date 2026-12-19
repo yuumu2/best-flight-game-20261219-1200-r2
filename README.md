@@ -1,7 +1,7 @@
 # SLINGLINE
-[![make.fun bounty](https://make.fun/api/badges/best-flight-game-20261219-1200/bounty.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
-[![make.fun entry](https://make.fun/api/badges/best-flight-game-20261219-1200/entry.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
-[![make.fun](https://make.fun/api/badges/best-flight-game-20261219-1200/makefun.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/yuumu2/best-flight-game-20261219-1200-r2/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/yuumu2/best-flight-game-20261219-1200-r2/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
 Fly a live sling through North Atlantic gusts, work the load without landing, and get home to a crosswind bush strip. R1 has six sorties, eighteen stages, and two aircraft.
 
