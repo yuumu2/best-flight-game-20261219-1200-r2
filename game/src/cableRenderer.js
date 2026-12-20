@@ -9,9 +9,9 @@ export function cable(ctx,start,end,tension,time,bow=1) {
     points.push([start.x+(end.x-start.x)*t-16*slack,start.y+(end.y-start.y)*t+23*slack]);
   }
   ctx.lineJoin = 'round';
-  line(ctx,points,'#172128',3.5);
+  line(ctx,points,'#172128',4);
   const color = tension>.75 ? '#ef5965' : tension>.57 ? '#d3a1a0' : '#e0e5dd';
-  line(ctx,points,color,1.5);
+  line(ctx,points,color,1.8);
   for (let i=2;i<points.length;i+=3) {
     oval(ctx,points[i][0],points[i][1],1.45,1.45,i%2?'#fff9de':color);
   }

@@ -67,6 +67,20 @@ function refitIcon(ctx,kind,x,y) {
   }
 }
 
+function refitBenefit(refit) {
+  const percent=Math.round(refit.gain*100);
+  switch(refit.effect) {
+    case 'drum': return `DRUM LIMIT +${percent}%`;
+    case 'range': return `FUEL BURN -${percent}%`;
+    case 'stall': return `BASE STALL -${refit.gain} M/S`;
+    case 'cool': return `CHT TARGET -${refit.gain} C`;
+    case 'trim': return `ROLL RESPONSE +${refit.gain}/S`;
+    case 'gear': return `SINK TOLERANCE +${Number((refit.gain*5).toFixed(2))} M/S`;
+    case 'capture': return `CAPTURE +${refit.gain} M`;
+    default: return '';
+  }
+}
+
 export function hangar(ctx,hits,c,options) {
   blueprint(ctx);
   const a=aircraft[c.aircraft];
@@ -94,8 +108,10 @@ export function hangar(ctx,hits,c,options) {
     const x=994;
     const y=144+n*76;
     const joints=[[515,257],[608,216],[685,267],[860,270],[654,359]];
-    line(ctx,[joints[i],[x-37,y-5],[x-8,y-5]],crimson,1.25);
-    oval(ctx,...joints[i],4,4,crimson);
+    oval(ctx,...joints[i],9,9,crimson);
+    words(ctx,String(n+1),joints[i][0],joints[i][1]+4,12,'#ffffff',{align:'center',weight:800});
+    oval(ctx,x-17,y-6,9,9,crimson);
+    words(ctx,String(n+1),x-17,y-2,12,'#ffffff',{align:'center',weight:800});
     const name=i===0&&!isTwin(a)?'ENGINE':parts[i][0];
     words(ctx,`${name}  ${Math.round(v*100)}%`,x,y,16,crimson,mono);
     words(ctx,parts[i][1],x,y+20,12,ivory);
@@ -123,11 +139,12 @@ function refitCards(ctx,hits,c,signed) {
       active?'#314640':'#22343f',active?green:'#5d7480',1.4);
     refitIcon(ctx,r.icon,x+57,y+63);
     words(ctx,r.name.toUpperCase(),x+113,y+35,19,ivory,{weight:800});
-    words(ctx,`MASS ${signed(r.kg)} KG`,x+113,y+63,12,r.kg<0?green:crimson,mono);
-    words(ctx,`FUEL ${signed(r.litres)} L`,x+238,y+63,12,r.litres>0?green:crimson,mono);
+    words(ctx,refitBenefit(r),x+113,y+55,11,amber,mono);
+    words(ctx,`MASS ${signed(r.kg)} KG`,x+113,y+79,12,r.kg<0?green:crimson,mono);
+    words(ctx,`FUEL ${signed(r.litres)} L`,x+238,y+79,12,r.litres>0?green:crimson,mono);
     for(const [k,v,positive] of [[113,r.kg,r.kg<0],[238,r.litres,r.litres>0]]){
-      field(ctx,x+k,y+72,104,6,'#121c25');
-      field(ctx,x+k,y+72,Math.min(104,28+Math.abs(v)*2.05),6,positive?green:crimson);
+      field(ctx,x+k,y+87,104,6,'#121c25');
+      field(ctx,x+k,y+87,Math.min(104,28+Math.abs(v)*2.05),6,positive?green:crimson);
     }
     words(ctx,active?'FITTED':c.owned.includes(i)?'IN STORES':`${r.price} KR`,x+113,y+118,13,amber,mono);
     hits.push({id:`refit:${i}`,x,y,w:377,h:146});

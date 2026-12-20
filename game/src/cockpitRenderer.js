@@ -17,7 +17,8 @@ function dial(ctx,x,y,r,name,value,readout,warning=false) {
   oval(ctx,x,y,r,r,'#10151a','#0b0d0f',3);
   for(let i=0;i<=12;i++) {
     const a=Math.PI*.74+i/12*Math.PI*1.52;
-    const length=i%3===0?.71:.81;
+    const compact=name==='VERTICAL'||name==='WINCH TENSION';
+    const length=compact?(i%3===0?.84:.89):(i%3===0?.71:.81);
     line(ctx,[[x+Math.cos(a)*r*length,y+Math.sin(a)*r*length],[x+Math.cos(a)*r*.91,y+Math.sin(a)*r*.91]],
       warning && i>9?'#fa6473':amber,i%3===0?2:1);
   }
@@ -25,6 +26,10 @@ function dial(ctx,x,y,r,name,value,readout,warning=false) {
   line(ctx,[[x,y],[x+Math.cos(angle)*r*.74,y+Math.sin(angle)*r*.74]],ivory,2.5);
   oval(ctx,x,y,4,4,'#b6b4a1');
   label(ctx,name,x,y+r*.5,r>46?12:9);
+  if(name==='WINCH TENSION') {
+    ctx.fillStyle='#10151a';
+    ctx.fillRect(x-r*.57,y+r*.57,r*1.14,r*.24);
+  }
   label(ctx,readout,x,y+r*.74,r>46?11:9,ivory);
 }
 

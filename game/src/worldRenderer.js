@@ -205,7 +205,7 @@ export function drawRunway(ctx,f,c,qa=false) {
   if(!slab.every(q=>q.visible)) return lamps;
   poly(ctx,flatten(slab),'#35404a','#9ca7a6',1.4);
   const mark=(a,b,d,e,color='#dbe0cf')=>poly(ctx,flatten([p(a,b),p(d,b),p(d,e),p(a,e)]),color);
-  for(let a=Math.max(27,Math.ceil(start/36)*36);a<r.length-13;a+=36) mark(a,-.9,a+13,.9);
+  for(let a=Math.max(72,Math.ceil(start/36)*36);a<r.length-13;a+=36) mark(a,-.9,a+13,.9);
   for(let a=Math.ceil(start/28)*28;a<=r.length;a+=28){
     for(const side of [-1,1]){
       const q=p(a,side*(r.width/2+1));
@@ -223,7 +223,11 @@ export function drawRunway(ctx,f,c,qa=false) {
     ctx.fillStyle='#e4e4d8';
     ctx.font=`800 ${qa?45:clamp(3400/word.depth,9,65)}px system-ui`;
     ctx.textAlign='center';
-    ctx.fillText('27',0,5);
+    const width2=ctx.measureText('2').width;
+    const width7=ctx.measureText('7').width;
+    const gap=Math.max(width2,width7)*.3;
+    ctx.fillText('2',-(width7+gap)/2,5);
+    ctx.fillText('7',(width2+gap)/2,5);
     ctx.restore();
     const slope=(f.plane.y-2)/Math.max(1,r.x-f.plane.x);
     const reds=qa?2:slope<.067?4:slope<.085?3:slope<.113?2:slope<.14?1:0;
