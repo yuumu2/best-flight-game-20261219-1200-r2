@@ -16,9 +16,9 @@ function wingPoint(chord,span) {
   const taper = 1-.2*fraction;
   const far=span<0;
   return [
-    leading[0]+(trailing[0]-leading[0])*chord*taper+(far?.30:-.40)*fraction,
+    leading[0]+(trailing[0]-leading[0])*chord*taper+(far?.30:.36)*fraction,
     profileY(leading[1])+(profileY(trailing[1])-profileY(leading[1]))*chord*taper
-      +(far?.12:-.16)*fraction/.34,
+      +(far?-.19:.27)*fraction/.34,
   ];
 }
 
@@ -63,6 +63,16 @@ export function drawAircraft(ctx, spec) {
     line(ctx,[farPanel[1],farPanel[2],farPanel[3],farPanel[0]],'#ab9189',1.1);
     poly(ctx,a(wingPanel(farTip,.13)),'#a99891');
     line(ctx,[...profile([[.36,.57]]),...a([wingPoint(.45,-.4)])],'#c0c5bd',width*.011);
+    const wingSkin=ctx.createLinearGradient(...a([wingPoint(.2,0),wingPoint(.7,1)]).flat());
+    wingSkin.addColorStop(0,'#9c4840');
+    wingSkin.addColorStop(.5,color);
+    wingSkin.addColorStop(1,'#c65748');
+    const nearPanel=a(wingPanel(1));
+    poly(ctx,nearPanel,wingSkin);
+    line(ctx,[nearPanel[1],nearPanel[2],nearPanel[3],nearPanel[0]],'#ffd2ba',Math.max(1,width*.003));
+    poly(ctx,a(wingPanel(1,.13)),'#c8c6bc');
+    line(ctx,a([wingPoint(.83,.19),wingPoint(.83,.9),wingPoint(.39,.9)]),'#6e3935',1.3);
+    line(ctx,[...profile([[.36,.57]]),...a([wingPoint(.45,.4)])],'#c0c5bd',width*.011);
     poly(ctx,a([[.865,profileY(.44)],[1.005,profileY(.44)],
       [1.165,profileY(.44)+.064/.34],[1.065,profileY(.44)+.064/.34]]),'#82514a','#ad9186',1);
     line(ctx,a([[.956,profileY(.44)],[1.13,profileY(.44)+.064/.34]]),'#63443f',1);
@@ -105,21 +115,6 @@ export function drawAircraft(ctx, spec) {
   for(const x of [.36,.43,.485]) line(ctx,profile([[x,.275],[x,.40]]),'#243b45',Math.max(1,width*.004));
   line(ctx,profile([[.315,.385],[.35,.287]]),'#d6e9e3',Math.max(1,width*.003));
   line(ctx,profile([[.30,.275],[.30,.55],[.46,.54],[.46,.275]]),'#633c38',Math.max(1,width*.002));
-  if(!technical) {
-    line(ctx,[...profile([[.36,.57]]),...a([wingPoint(.45,.4)])],'#c0c5bd',width*.011);
-    const wingSkin=ctx.createLinearGradient(...a([wingPoint(.2,0),wingPoint(.7,1)]).flat());
-    wingSkin.addColorStop(0,'#9c4840');
-    wingSkin.addColorStop(.5,color);
-    wingSkin.addColorStop(1,'#c65748');
-    const nearPanel=a(wingPanel(1));
-    poly(ctx,nearPanel,wingSkin);
-    const underside=[wingPoint(1,.18),wingPoint(1,1)];
-    poly(ctx,a([underside[0],underside[1],[underside[1][0],underside[1][1]+.012/.34],
-      [underside[0][0],underside[0][1]+.012/.34]]),'#784941');
-    line(ctx,[nearPanel[1],nearPanel[2],nearPanel[3],nearPanel[0]],'#ffd2ba',Math.max(1,width*.003));
-    poly(ctx,a(wingPanel(1,.13)),'#c8c6bc');
-    line(ctx,a([wingPoint(.83,.19),wingPoint(.83,.9),wingPoint(.39,.9)]),'#6e3935',1.3);
-  }
   poly(ctx,profile([[.28,.255],[.30,.235],[.34,.23],[.47,.235],[.50,.255],[.50,.265],[.28,.265]]),skin);
   line(ctx,profile([[.28,.255],[.34,.23],[.47,.235],[.50,.255]]),'#e7aa98',Math.max(1,width*.002));
   if(technical) {
