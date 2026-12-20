@@ -16,14 +16,27 @@ function wingPoint(chord,span) {
   const taper = 1-.2*fraction;
   const far=span<0;
   return [
-    leading[0]+(trailing[0]-leading[0])*chord*taper+(far?.30:.34)*fraction,
+    leading[0]+(trailing[0]-leading[0])*chord*taper+(far?.30:-.40)*fraction,
     profileY(leading[1])+(profileY(trailing[1])-profileY(leading[1]))*chord*taper
-      +(far?-.19:.21)*fraction/.34,
+      +(far?.12:-.16)*fraction/.34,
   ];
 }
 
 function wingPanel(tip,chord=1) {
   return [wingPoint(0,0),wingPoint(chord,0),wingPoint(chord,tip),wingPoint(0,tip)];
+}
+
+export function aircraftPoint(spec,point) {
+  const depth=spec.width*.34;
+  const dx=point[0]*spec.width-spec.width*.49;
+  const dy=point[1]*depth-depth*.43;
+  const angle=spec.tilt??0;
+  return {x:spec.x+dx*Math.cos(angle)-dy*Math.sin(angle),
+    y:spec.y+dx*Math.sin(angle)+dy*Math.cos(angle)};
+}
+
+export function wingtip(spec) {
+  return aircraftPoint(spec,wingPoint(.12,1));
 }
 
 export function drawAircraft(ctx, spec) {
@@ -49,40 +62,38 @@ export function drawAircraft(ctx, spec) {
     poly(ctx,farPanel,farSkin);
     line(ctx,[farPanel[1],farPanel[2],farPanel[3],farPanel[0]],'#ab9189',1.1);
     poly(ctx,a(wingPanel(farTip,.13)),'#a99891');
-    const wingSkin = ctx.createLinearGradient(...a([wingPoint(.2,0),wingPoint(.7,1)]).flat());
-    wingSkin.addColorStop(0,'#9c4840');
-    wingSkin.addColorStop(.51,color);
-    wingSkin.addColorStop(.85,'#ef6c53');
-    wingSkin.addColorStop(1,'#ad433d');
-    const nearPanel=a(wingPanel(1));
-    poly(ctx,nearPanel,wingSkin);
-    line(ctx,[nearPanel[1],nearPanel[2],nearPanel[3],nearPanel[0]],'#e9b8a2',Math.max(1,width*.004));
-    poly(ctx,a(wingPanel(1,.13)),'#c8c6bc');
-    line(ctx,a([wingPoint(.83,.19),wingPoint(.83,.9),wingPoint(.39,.9)]),'#6e3935',1.3);
     line(ctx,[...profile([[.36,.57]]),...a([wingPoint(.45,-.4)])],'#c0c5bd',width*.011);
-    line(ctx,[...profile([[.36,.57]]),...a([wingPoint(.45,.4)])],'#c0c5bd',width*.011);
-    poly(ctx,a([[.885,profileY(.44)],[.995,profileY(.44)],
-      [1.118,profileY(.44)-.077/.34],[1.008,profileY(.44)-.077/.34]]),'#82514a','#ad9186',1);
+    poly(ctx,a([[.865,profileY(.44)],[1.005,profileY(.44)],
+      [1.165,profileY(.44)+.064/.34],[1.065,profileY(.44)+.064/.34]]),'#82514a','#ad9186',1);
+    line(ctx,a([[.956,profileY(.44)],[1.13,profileY(.44)+.064/.34]]),'#63443f',1);
   }
   poly(ctx,a(tail),skin);
-  for (const [bx,ax,ay] of [[.35,.29,.84],[.43,.46,.868]]) {
+  for (const [bx,ax,ay,scale] of [[.35,.29,.84,.86],[.43,.46,.868,1]]) {
     line(ctx,[...profile([[bx,.56]]),...a([[ax,ay]])],'#c0c5bd',width*.011);
-    oval(ctx,ax*width,ay*depth,width*.045,width*.045,'#151f25','#789091',1.1);
-    oval(ctx,ax*width,ay*depth,width*.021,width*.022,'#9da7a4','#303d46',1);
+    oval(ctx,ax*width,ay*depth,width*.045*scale,width*.045*scale,scale<1?'#101a20':'#151f25','#789091',1.1);
+    oval(ctx,ax*width,ay*depth,width*.021*scale,width*.022*scale,'#9da7a4','#303d46',1);
   }
   line(ctx,profile([[.96,.43],[.94,.58]]),'#849494',2);
   oval(ctx,.94*width,profileY(.60)*depth,width*.017,width*.017,'#1a2830');
-  line(ctx,a([[.29,.84],[.46,.868]]),'#63777c',width*.008);
   poly(ctx,profile(fuselage),skin);
-  line(ctx,[...profile(fuselage.slice(0,7)),...a([tail[0],tail[2],tail[3],tail[4],tail[5]]),
-    ...profile(fuselage.slice(10)),...profile([fuselage[0]])],'#ffc3a8',Math.max(1,width*.0043));
+  line(ctx,[...profile(fuselage.slice(0,7)),...a([tail[0],tail[2],tail[3],tail[4],tail[5]])],
+    '#ffd2ba',Math.max(1,width*.0043));
+  line(ctx,profile([...fuselage.slice(9),fuselage[0]]),'#4d7380',Math.max(1,width*.0043));
   poly(ctx,profile([[.043,.45],[.21,.465],[.43,.474],[.66,.445],[.92,.367],[.987,.355],[.94,.402],[.68,.481],[.47,.525],[.24,.513],[.084,.494]]),'#d5d2c7');
+  line(ctx,profile([[.06,.37],[.13,.315],[.23,.275],[.34,.255],[.52,.255],[.67,.285]]),'#ffe8dc66',Math.max(1,width*.008));
+  line(ctx,profile([[.18,.285],[.19,.52]]),'#6b3c36',Math.max(1,width*.003));
+  poly(ctx,profile([[.065,.49],[.11,.50],[.12,.535],[.072,.527]]),'#253238');
+  for(const x of [.58,.70,.81]) line(ctx,profile([[x,.29],[x+.012,.48-(x-.58)*.22]]),'#7c514b88',1);
+  line(ctx,a([[.942,.045],[.953,profileY(.29)]]),'#713d38',Math.max(1,width*.002));
   if(technical) {
-    poly(ctx,profile([[.88,.425],[.99,.43],[1,.445],[.88,.45]]),'#a74940','#cbb4a3',1);
+    poly(ctx,a([[.865,profileY(.43)],[1.015,profileY(.43)],[1.015,profileY(.43)+.024/.34],[.865,profileY(.43)+.024/.34]]),'#a74940','#cbb4a3',1);
+    line(ctx,a([[.865,profileY(.43)],[1.015,profileY(.43)]]),'#d9d7ca',Math.max(1,width*.004));
+    line(ctx,a([[.965,profileY(.43)],[.965,profileY(.43)+.024/.34]]),'#713d38',1);
     line(ctx,profile([[.36,.57],[.40,.27]]),'#c0c5bd',width*.011);
   } else {
-    poly(ctx,a([[.885,profileY(.44)],[.995,profileY(.44)],
-      [1.161,profileY(.44)+.103/.34],[1.051,profileY(.44)+.103/.34]]),'#a74940','#cbb4a3',1);
+    poly(ctx,a([[.865,profileY(.44)],[1.005,profileY(.44)],
+      [.76,profileY(.44)-.082/.34],[.66,profileY(.44)-.082/.34]]),'#a74940','#cbb4a3',1);
+    line(ctx,a([[.956,profileY(.44)],[.725,profileY(.44)-.082/.34]]),'#713d38',1);
   }
   if(technical) drawCutaway(ctx,width,depth);
   const glass=ctx.createLinearGradient(0,depth*profileY(.275),0,depth*profileY(.40));
@@ -93,6 +104,22 @@ export function drawAircraft(ctx, spec) {
   poly(ctx,profile([[.30,.275],[.50,.275],[.50,.40],[.30,.40]]),glass,'#182f3a',Math.max(1,width*.004));
   for(const x of [.36,.43,.485]) line(ctx,profile([[x,.275],[x,.40]]),'#243b45',Math.max(1,width*.004));
   line(ctx,profile([[.315,.385],[.35,.287]]),'#d6e9e3',Math.max(1,width*.003));
+  line(ctx,profile([[.30,.275],[.30,.55],[.46,.54],[.46,.275]]),'#633c38',Math.max(1,width*.002));
+  if(!technical) {
+    line(ctx,[...profile([[.36,.57]]),...a([wingPoint(.45,.4)])],'#c0c5bd',width*.011);
+    const wingSkin=ctx.createLinearGradient(...a([wingPoint(.2,0),wingPoint(.7,1)]).flat());
+    wingSkin.addColorStop(0,'#9c4840');
+    wingSkin.addColorStop(.5,color);
+    wingSkin.addColorStop(1,'#c65748');
+    const nearPanel=a(wingPanel(1));
+    poly(ctx,nearPanel,wingSkin);
+    const underside=[wingPoint(1,.18),wingPoint(1,1)];
+    poly(ctx,a([underside[0],underside[1],[underside[1][0],underside[1][1]+.012/.34],
+      [underside[0][0],underside[0][1]+.012/.34]]),'#784941');
+    line(ctx,[nearPanel[1],nearPanel[2],nearPanel[3],nearPanel[0]],'#ffd2ba',Math.max(1,width*.003));
+    poly(ctx,a(wingPanel(1,.13)),'#c8c6bc');
+    line(ctx,a([wingPoint(.83,.19),wingPoint(.83,.9),wingPoint(.39,.9)]),'#6e3935',1.3);
+  }
   poly(ctx,profile([[.28,.255],[.30,.235],[.34,.23],[.47,.235],[.50,.255],[.50,.265],[.28,.265]]),skin);
   line(ctx,profile([[.28,.255],[.34,.23],[.47,.235],[.50,.255]]),'#e7aa98',Math.max(1,width*.002));
   if(technical) {

@@ -8,7 +8,7 @@ import {capture,choose,dispatch,tick} from './missionDirector.js';
 import {palettes} from './palettes.js';
 import {cameraRig} from './cameraRig.js';
 import {drawWorld,drawRunway,vessel,lights,oval,line,poly} from './worldRenderer.js';
-import {drawAircraft} from './aircraftRenderer.js';
+import {drawAircraft,wingtip} from './aircraftRenderer.js';
 import {cable,payload,plumb} from './cableRenderer.js';
 import {cockpit,cockpitGlass,wiper} from './cockpitRenderer.js';
 import {particles,rain,waterSpray} from './particles.js';
@@ -280,7 +280,7 @@ function drawFlight(f,scene,hideHud=false) {
     }
     particles(ctx,f,c,hero);
     drawAircraft(ctx,{...hero,color:palette.hero,time:f.time,twin:isTwin(p.airframe)});
-    lamps.push({x:hero.x+hero.width*.12,y:hero.y+hero.width*.23,color:'#dbece9',strength:cover?14:10+Math.pow(Math.max(0,Math.sin(f.time*7)),12)*14});
+    lamps.push({...wingtip(hero),color:'#dbece9',strength:cover?14:10+Math.pow(Math.max(0,Math.sin(f.time*7)),12)*14});
   } else {
     particles(ctx,f,c,hero);
     if(p.damage[0]<.69) lamps.push({x:134,y:386,color:'#cbdde8',strength:39});

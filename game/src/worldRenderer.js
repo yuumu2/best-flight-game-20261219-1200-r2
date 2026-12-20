@@ -66,17 +66,14 @@ export function vessel(ctx,x,y,w,time,active=false) {
     const beam=bowBeam(a);
     return [(a+(.065-a*.1)*beam)*w,(b-.15*beam)*h];
   });
-  for (let i=0;i<45;i++) {
-    const seed = hash(i+14);
-    const a = (seed*1.53-.36)*w;
-    const b = h*(.55+hash(i+90)*.32)+Math.sin(time*2+i)*2;
-    const s = (hash(i+50)*.08+.015)*w;
-    poly(ctx,[[a,b],[a+s,b-1],[a+s*1.32,b+1],[a+s*.27,b+3]],i%3===0?'#cad9d8':'#678a93');
-  }
+  line(ctx,near([[-.02,.54],[-.16,.58],[-.33,.53],[-.51,.45]]),'#91b1b5b0',Math.max(1,w*.006));
+  line(ctx,near([[-.02,.58],[-.16,.70],[-.33,.76],[-.51,.79]]),'#91b1b5b0',Math.max(1,w*.006));
   poly(ctx,near(hull),'#1b3039','#142931',1.5);
   poly(ctx,near([...waterline,[.951,.491],[.885,.581],[.773,.645],[.49,.69],[.19,.659],[.05,.579]]),'#344e55');
   poly(ctx,near([[.84,.33],[.97,.28],[1,.34],[.984,.407],[.873,.452]]),'#40575b');
   line(ctx,near(waterline),'#81999a',Math.max(1,w*.005));
+  line(ctx,near([[.01,.53],[.06,.63],[.22,.71],[.50,.73],[.78,.69],[.90,.61],[.97,.49]]),
+    '#c3d9d5b8',Math.max(1,w*.008));
   poly(ctx,[...near(edge),...far(edge.slice(0,-1)).reverse()],'#778782','#bac3b5',1.2);
   poly(ctx,far(cabin),'#a5adaa');
   poly(ctx,[...near(cabin.slice(1,3)),...far(cabin.slice(1,3)).reverse()],'#bec7bd');
@@ -95,6 +92,10 @@ export function vessel(ctx,x,y,w,time,active=false) {
   }
   oval(ctx,w*.28,h*.29,w*.105,h*.071,null,'#5a4e2d',Math.max(2,w*.013));
   oval(ctx,w*.28,h*.29,w*.105,h*.071,null,active?'#c3f1a7':'#f1c66d',Math.max(1,w*.006));
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  poly(ctx,near([[.72,-.17],[.18,.23],[.41,.35]]),'#e1e2bb32');
+  ctx.restore();
   ctx.restore();
   return {x:x+w*.28,y:y+h*.29};
 }
@@ -129,6 +130,8 @@ export function drawWorld(ctx, camera, palette, weather, options={}) {
   ctx.rotate(roll);
   ctx.translate(-640,-360);
   const h = horizon;
+  oval(ctx,1044,h-101,58,58,'#d3e1df12');
+  oval(ctx,1044,h-101,46,46,'#d3e1df25');
   oval(ctx,1044,h-101,36,36,'#d1d9d6');
   ctx.fillStyle = palette.sea;
   ctx.fillRect(-550,h,2400,1180);
@@ -150,10 +153,16 @@ export function drawWorld(ctx, camera, palette, weather, options={}) {
   }
   ctx.globalAlpha = .17+wall*.47;
   poly(ctx,[[-520,h+6],[-520,h-53],[180,h-76],[394,h-58],[595,h-81],[865,h-63],[1670,h-94],[1800,h+6]],'#283745');
-  ctx.globalAlpha = .13+weather.crest*.22;
+  ctx.globalAlpha = 1;
   for (let i=0;i<8;i++) {
-    const x = 200+i*164-shift*.25-(time*23)%160;
-    poly(ctx,[[x,h-62],[x+28,h-55],[x-25,h+46],[x-87,h+59]],'#aac5cc');
+    const x = 100+i*180+hash(i+700)*75-shift*.25-(time*23)%160;
+    const width=35+hash(i+740)*95;
+    const top=h-140-hash(i+780)*70;
+    const shaft=ctx.createLinearGradient(0,top,0,h+20);
+    shaft.addColorStop(0,'#aac5cc00');
+    shaft.addColorStop(.48,`rgba(170,197,204,${.16+weather.crest*.12})`);
+    shaft.addColorStop(1,'#aac5cc00');
+    poly(ctx,[[x,top],[x+width,top],[x+width-18,h+20],[x-35,h+20]],shaft);
   }
   ctx.globalAlpha = 1;
   const haze = ctx.createLinearGradient(0,h-25,0,h+62);
@@ -172,14 +181,14 @@ export function drawWorld(ctx, camera, palette, weather, options={}) {
     poly(ctx,[[x,y],[x+w*.78,y-1],[x+w,y],[x+w*.21,y+1+depth*2]],
       i%9===0?'#becdcb81':i%3===0?'#75959d66':'#4a74815e');
   }
-  ctx.restore();
-  if (options.cover) {
-    for(let i=0;i<27;i++) {
-      const x=696+hash(i+850)*440;
-      const y=586+hash(i+900)*65;
-      line(ctx,[[x,y],[x+16+hash(i+950)*48,y-2]],'#a8c1c293',1.5);
-    }
+  for(let i=0;i<34;i++) {
+    const depth=(i+1)/35;
+    const x=1044+(hash(i+990)-.5)*(16+depth*145);
+    const y=h+10+depth*depth*490;
+    const width=4+hash(i+1050)*(7+depth*37);
+    line(ctx,[[x,y],[x+width,y-1]],i%3?'#c4d9d650':'#e1eae38c',1+depth);
   }
+  ctx.restore();
 }
 
 export function drawRunway(ctx,f,c,qa=false) {

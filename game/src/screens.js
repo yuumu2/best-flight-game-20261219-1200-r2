@@ -1,4 +1,4 @@
-import {drawAircraft} from './aircraftRenderer.js';
+import {aircraftPoint,drawAircraft} from './aircraftRenderer.js';
 import {hash,line,oval,poly} from './worldRenderer.js';
 import {words,amber,muted,ivory,crimson} from './hud.js';
 import {aircraft,isTwin} from './aircraftData.js';
@@ -102,14 +102,20 @@ export function hangar(ctx,hits,c,options) {
   const tank=a.tank+(kit?.litres??0);
   field(ctx,107,219,140,5,'#111b24');
   field(ctx,107,219,140*c.fuel/tank,5,'#b9d0ca');
-  drawAircraft(ctx,{x:684,y:245,width:546,tilt:-.095,technical:true,twin:isTwin(a),time:1.85});
+  const airframeView={x:684,y:245,width:546,tilt:-.095,technical:true,twin:isTwin(a),time:1.85};
+  drawAircraft(ctx,airframeView);
   const faults=damage.map((v,i)=>({v,i})).filter(({v})=>v<.95).sort((x,y)=>x.v-y.v).slice(0,2);
   faults.forEach(({v,i},n)=>{
     const x=994;
     const y=144+n*76;
-    const joints=[[515,257],[608,216],[685,267],[860,270],[654,359]];
-    oval(ctx,...joints[i],9,9,crimson);
-    words(ctx,String(n+1),joints[i][0],joints[i][1]+4,12,'#ffffff',{align:'center',weight:800});
+    const localPoints=[[.105,.32],[.32,.28],[.489,.459],[.81,.30],[.46,.57]];
+    const joints=localPoints.map(([px,py])=>{
+      const point=aircraftPoint(airframeView,[px,.4+(py-.4)*1.47]);
+      return [point.x,point.y];
+    });
+    const radius=i===0?7:9;
+    oval(ctx,...joints[i],radius,radius,crimson);
+    words(ctx,String(n+1),joints[i][0],joints[i][1]+4,i===0?10:12,'#ffffff',{align:'center',weight:800});
     oval(ctx,x-17,y-6,9,9,crimson);
     words(ctx,String(n+1),x-17,y-2,12,'#ffffff',{align:'center',weight:800});
     const name=i===0&&!isTwin(a)?'ENGINE':parts[i][0];
@@ -207,8 +213,22 @@ function chart(ctx,f) {
   const end=Math.max(1,f.time,samples.at(-1)?.time??0);
   const altitude=Math.max(88,...samples.map(s=>s.altitude))*1.12;
   if(samples.length){
-    line(ctx,samples.map(s=>[x+s.time/end*w,y+h-16-s.altitude/altitude*(h-44)]),amber,3);
-    line(ctx,samples.map(s=>[x+s.time/end*w,y+h-16-Math.min(1,s.tension)*(h-72)]),crimson,3);
+    const traces=[
+      {points:samples.map(s=>[x+s.time/end*w,y+h-16-s.altitude/altitude*(h-44)]),color:amber,fill:'#ffb34720'},
+      {points:samples.map(s=>[x+s.time/end*w,y+h-16-Math.min(1,s.tension)*(h-72)]),color:crimson,fill:'#f4677620'},
+    ];
+    for(const trace of traces){
+      const fill=ctx.createLinearGradient(0,y,0,y+h);
+      fill.addColorStop(0,trace.fill);
+      fill.addColorStop(1,'#00000000');
+      poly(ctx,[...trace.points,[trace.points.at(-1)[0],y+h-16],[trace.points[0][0],y+h-16]],fill);
+      ctx.save();
+      ctx.shadowColor=trace.color;
+      ctx.shadowBlur=12;
+      line(ctx,trace.points,trace.color,3);
+      ctx.restore();
+      line(ctx,trace.points,trace.color,2);
+    }
   }
   for(const [i,pin] of f.log.events.entries()){
     const px=x+Math.max(5,Math.min(w-6,pin.time/end*w));
@@ -233,12 +253,24 @@ export function debrief(ctx,hits,f,ledger) {
   ctx.translate(1070,217);
   ctx.rotate(-.13);
   const inkRed='#f17a82';
-  poly(ctx,[[-136,-79],[137,-79],[137,81],[-136,81]],'#302733',inkRed,5);
+  poly(ctx,[[-136,-79],[137,-79],[137,81],[-136,81]],'#83343a55',inkRed,5);
   poly(ctx,[[-126,-69],[127,-69],[127,71],[-126,71]],null,inkRed,1.5);
   words(ctx,'LANDING GRADE',0,-38,18,inkRed,{...mono,align:'center'});
   words(ctx,f.result.letter,0,60,105,inkRed,{weight:950,align:'center'});
+  for(let i=0;i<70;i++){
+    const side=i%4;
+    const position=hash(i+510);
+    const px=side<2?-133+position*267:(side===2?-135:135);
+    const py=side<2?(side===0?-79:81):-76+position*154;
+    oval(ctx,px,py,1+hash(i+570)*2,1,'#29313b99');
+  }
   ctx.restore();
-  oval(ctx,1070,364,52,52,'#5f5236','#d6bf83',2);
+  const brass=ctx.createLinearGradient(1018,312,1122,416);
+  brass.addColorStop(0,'#7a633b');
+  brass.addColorStop(.4,'#e3ce93');
+  brass.addColorStop(.7,'#8d7547');
+  brass.addColorStop(1,'#c0a873');
+  oval(ctx,1070,364,52,52,brass,'#d6bf83',2);
   oval(ctx,1070,364,42,42,null,'#c5ae75',1);
   words(ctx,ledger.newly.length?'FEAT':'REACH',1070,360,15,'#eddb9e',{...mono,align:'center'});
   words(ctx,ledger.newly.length?`+${ledger.newly.length}`:'1974',1070,381,14,'#eddb9e',{...mono,align:'center'});
